@@ -30,6 +30,13 @@ window.UNIT_MASTER = [
     items: ['商談台本作成', '料金表作成', '営業研修', 'オンライン商談']
   },
   {
+    /* 支援内容・料金・人数は未設定。アプリの「ユニットマスタ編集」で入力してください */
+    key: 'sales-farm', name: 'Sales Farm', short: 'Sales Farm',
+    role: '', desc: '',
+    price: 0, months: 13, members: 0,
+    items: []
+  },
+  {
     key: 'crapro', name: 'クラプロユニット', short: 'クラプロ',
     role: 'Web集客の構築', desc: 'Webマーケ戦略の立案からサイト制作・SEO/MEO対策・SNS運用まで',
     price: 20, months: 13, members: 4,
