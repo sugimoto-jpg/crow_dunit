@@ -58,18 +58,50 @@
         closing: '事業成長を強固な組織力で支え続けます'
       },
       basic: {
-        title: '料金プラン',
-        unitNote: '1ユニット分の料金表です',
-        note: '貴社には、じっくり関係を築く「通常プラン」を推奨いたします。',
-        badge: '推奨',
-        recommend: 1,
+        title: '営業総合支援ユニット・料金プラン',
+        lumpLabel: '一括払いの場合',
+        lumpText: '1ヶ月分の料金をディスカウント（準備期間1ヶ月分が無料）',
+        stepLabel: '支援STEP',
+        steps: ['戦略設計', 'リスト収集', 'マニュアル構築', 'アプローチ', 'アポ取得', '現地訪問', '一次商談', '定期追客'],
+        recommend: 0,
         rows: [
-          { name: 'システムプラン', months: 13, price: 25 },
-          { name: '通常プラン', months: 13, price: 40 },
-          { name: '通常マルチチャネル', months: 13, price: 60 },
-          { name: '快速プラン', months: 7, price: 80 },
-          { name: '特急プラン', months: 4, price: 150 }
-        ]
+          {
+            name: 'フルスケールプラン', sub: '戦略設計〜定期追客まで',
+            price: 80, months: 13, shortPrice: 140, shortMonths: 7, coverage: 8,
+            approach: '6,000pt', field: '240時間稼働', sales: '260時間稼働',
+            bonus: 'フォーム9万件 or\nCHOKUDAN20枠（アポ確約）'
+          },
+          {
+            name: 'スケールプラン', sub: '戦略設計〜現地訪問まで',
+            price: 60, months: 13, shortPrice: 100, shortMonths: 7, coverage: 6,
+            approach: '6,000pt', field: '240時間稼働', sales: '',
+            bonus: 'フォーム9万件 or\nCHOKUDAN20枠（アポ確約）'
+          },
+          {
+            name: 'ベーシックプランB', sub: '戦略設計〜アポ取得まで',
+            price: 60, months: 13, shortPrice: 100, shortMonths: 7, coverage: 5,
+            approach: '12,000pt', field: '', sales: '',
+            bonus: 'フォーム9万件 or\nCHOKUDAN20枠（アポ確約）'
+          },
+          {
+            name: 'ベーシックプランA', sub: '戦略設計〜アポ取得まで',
+            price: 40, months: 13, shortPrice: 70, shortMonths: 7, coverage: 5,
+            approach: '6,000pt', field: '', sales: '', bonus: ''
+          }
+        ],
+        labels: {
+          monthly: '月額（13ヶ月）', short: '半年契約（7ヶ月）', coverage: '支援範囲',
+          approach: 'アプローチ件数', field: 'フィールドワーク', sales: 'セールスチーム',
+          bonus: 'インクルード特典', common: '全プラン共通'
+        },
+        common: '法人リスト6万件ダウンロード ／ 『ママワークス』1年間掲載・求人原稿作成',
+        pointTitle: 'チャネル別\n消費ポイント',
+        points: ['電話|1pt=1件', 'フォーム|1pt=5件', 'FAX|1pt=5件', 'DM手紙|3pt=1通'],
+        optionTag: 'オプション', optionTitle: 'クラプロ',
+        optionItems: ['営業資料・紹介動画作成', 'SNS運用代行', '広告運用'],
+        refShow: true,
+        refTitle: '参考：営業正社員を1名雇用すると',
+        refNote: '※全国平均（出典：リクルートワークス研究所）'
       },
       hire: {
         recruit: 150, salary: 314, side: 100,
@@ -81,7 +113,7 @@
         { title: '実動チーム稼働開始', period: 'キックオフ後 順次開始', desc: 'スカウト配信・選考代行・フィールド実動を開始します。', foot: '最短スピード立ち上げ' },
         { title: '定例改善・成果創出', period: '週次／月次PDCA', desc: '数値検証を重ね、御社専任の最強体制を確立します。', foot: '継続的な成果最大化' }
       ],
-      schema: 2,
+      schema: 3,
       templates: [],
       /* 同じプランに両方入れたとき、優先するユニット側を残して重複表記を省く */
       overlapRules: [
@@ -122,7 +154,9 @@
       state = merge(base, saved);
       mergeMaster();
       migrateAutoText();
-      if (prev < 2) { migrateRoadmap(); state.schema = 2; save(); }
+      if (prev < 2) { migrateRoadmap(); save(); }
+      if (prev < 3) { migrateFeeTable(saved); save(); }
+      state.schema = 3;
     } catch (e) { defaults(); }
   }
 
@@ -165,6 +199,19 @@
     if (or(r[2].period, '') === '') r[2].period = 'キックオフ後 順次開始';
   }
 
+  /* 旧「基本プラン表」は新しい料金プラン表に置き換える */
+  function migrateFeeTable(saved) {
+    var b = saved && saved.basic;
+    if (!b || !b.steps) {
+      var cur = state, base = defaults();
+      state = cur;
+      state.basic = JSON.parse(JSON.stringify(base.basic));
+    }
+    (state.templates || []).forEach(function (t) {
+      if (t && t.data && t.data.basic && !t.data.basic.steps) delete t.data.basic;
+    });
+  }
+
   function mergeMaster() {
     if (!Array.isArray(state.unitMaster)) state.unitMaster = [];
     window.UNIT_MASTER.forEach(function (m) {
@@ -199,6 +246,7 @@
     state = cur;
     TPL_KEYS.forEach(function (k) {
       if (d[k] === undefined) return;
+      if (k === 'basic' && !d.basic.steps) return;   /* 旧形式の料金表は引き継がない */
       state[k] = Array.isArray(base[k]) ? JSON.parse(JSON.stringify(d[k])) : merge(base[k], d[k]);
     });
     mergeMaster();   /* 足りないユニットは標準マスタから補う */
@@ -610,31 +658,80 @@
 
   function basicForm() {
     var b = state.basic, rows = b.rows || [];
-    var h = ['<details class="sec"><summary>3. 基本プラン表<span class="tag">' + rows.length + 'プラン</span></summary><div class="sec-body">' +
-      '<p class="note">アイドマ・ホールディングスの基本プラン表（組織図の次のページ）です。</p>' +
-      fText('basic.title', 'ページ見出し', '料金プラン') +
-      fText('basic.unitNote', '単位の注記', '1ユニット分の料金表です', '見出しの下にバッジで表示・空欄で非表示') +
-      fArea('basic.note', '前置きの一文', '', '推奨プランを変えたら文章も見直してください') +
-      fText('basic.badge', '推奨バッジの文字', '推奨') +
-      '<div class="field"><label>プラン<span class="hint">推奨したいプランを選択</span></label>'];
+    var h = ['<details class="sec"><summary>3. 料金プラン表<span class="tag">' + rows.length + 'プラン</span></summary><div class="sec-body">' +
+      '<p class="note">5ページ目の「営業総合支援ユニット・料金プラン」です。</p>' +
+      fText('basic.title', 'ページ見出し', '営業総合支援ユニット・料金プラン') +
+      '<div class="row">' +
+      '<div class="field"><label>一括払いのラベル</label><input type="text" data-path="basic.lumpLabel" data-type="text" value="' + esc(b.lumpLabel) + '"></div>' +
+      '<div class="field"><label>一括払いの内容<span class="hint">空欄で非表示</span></label><input type="text" data-path="basic.lumpText" data-type="text" value="' + esc(b.lumpText) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label>支援STEP<span class="hint">1行1ステップ・空行で非表示</span></label>' +
+      '<textarea data-path="basic.steps" data-type="lines" style="min-height:120px">' + esc((b.steps || []).join('\n')) + '</textarea></div>'];
+
+    h.push('<div class="field"><label>プラン<span class="hint">強調表示したいプランを選択</span></label>');
     rows.forEach(function (r, i) {
       var base = 'basic.rows.' + i + '.';
       h.push('<div class="urow"><div class="un">' +
         '<label class="chk" style="font-size:11px;gap:5px"><input type="radio" name="bp-rec" data-act="basic-rec" data-i="' + i + '"' +
-        (i === N(b.recommend) ? ' checked' : '') + '>推奨</label>' +
-        '<span class="k">総額 ' + man(N(r.price) * N(r.months)) + '</span>' +
+        (i === N(b.recommend) ? ' checked' : '') + '>強調</label>' +
+        '<span class="k">' + man(N(r.price) * N(r.months)) + '</span>' +
         '<button type="button" class="ghost mini-btn" data-act="basic-del" data-i="' + i + '">削除</button></div>' +
         '<div style="margin-bottom:6px"><span class="mini">プラン名</span>' +
         '<input type="text" data-path="' + base + 'name" data-type="text" value="' + esc(r.name) + '"></div>' +
+        '<div style="margin-bottom:6px"><span class="mini">補足（支援範囲の説明）</span>' +
+        '<input type="text" data-path="' + base + 'sub" data-type="text" value="' + esc(r.sub) + '" placeholder="例）戦略設計〜定期追客まで"></div>' +
         '<div class="row">' +
         '<div><span class="mini">月額（万円）</span><input type="number" step="any" min="0" data-path="' + base + 'price" data-type="num" value="' + esc(r.price) + '"></div>' +
         '<div><span class="mini">期間（ヶ月）</span><input type="number" step="any" min="0" data-path="' + base + 'months" data-type="num" value="' + esc(r.months) + '"></div>' +
-        '</div></div>');
+        '</div>' +
+        '<div class="row" style="margin-top:6px">' +
+        '<div><span class="mini">短期の月額（万円）</span><input type="number" step="any" min="0" data-path="' + base + 'shortPrice" data-type="num" value="' + esc(r.shortPrice) + '"></div>' +
+        '<div><span class="mini">短期の期間（ヶ月）</span><input type="number" step="any" min="0" data-path="' + base + 'shortMonths" data-type="num" value="' + esc(r.shortMonths) + '"></div>' +
+        '<div><span class="mini">支援範囲（STEP数）</span><input type="number" step="1" min="0" data-path="' + base + 'coverage" data-type="num" value="' + esc(r.coverage) + '"></div>' +
+        '</div>' +
+        '<div style="margin-top:6px"><span class="mini">アプローチ件数</span>' +
+        '<input type="text" data-path="' + base + 'approach" data-type="text" value="' + esc(r.approach) + '" placeholder="例）6,000pt"></div>' +
+        '<div class="row" style="margin-top:6px">' +
+        '<div><span class="mini">フィールドワーク</span><input type="text" data-path="' + base + 'field" data-type="text" value="' + esc(r.field) + '" placeholder="例）240時間稼働"></div>' +
+        '<div><span class="mini">セールスチーム</span><input type="text" data-path="' + base + 'sales" data-type="text" value="' + esc(r.sales) + '" placeholder="例）260時間稼働"></div>' +
+        '</div>' +
+        '<div style="margin-top:6px"><span class="mini">インクルード特典<span class="hint">改行可</span></span>' +
+        '<textarea data-path="' + base + 'bonus" data-type="text" style="min-height:48px">' + esc(r.bonus) + '</textarea></div>' +
+        '</div>');
     });
-    h.push('<button type="button" class="ghost" data-act="basic-add">＋ プランを追加</button>');
-    h.push('<label class="chk" style="margin-top:10px"><input type="radio" name="bp-rec" data-act="basic-rec" data-i="-1"' +
-      (N(b.recommend) < 0 ? ' checked' : '') + '>推奨なし（全プランを同じ体裁で表示）</label>');
-    h.push('</div></div></details>');
+    h.push('<button type="button" class="ghost" data-act="basic-add">＋ プランを追加</button></div>');
+
+    h.push(fText('basic.common', '全プラン共通の一行', '', '空欄で非表示'));
+
+    h.push('<div class="field"><label>チャネル別消費ポイント<span class="hint">1行1項目「名称|内容」</span></label>' +
+      '<div class="row" style="margin-bottom:6px"><input type="text" data-path="basic.pointTitle" data-type="text" value="' + esc(b.pointTitle) + '"></div>' +
+      '<textarea data-path="basic.points" data-type="lines" style="min-height:76px">' + esc((b.points || []).join('\n')) + '</textarea></div>');
+
+    h.push('<div class="field"><label>オプション枠<span class="hint">項目が空なら非表示</span></label>' +
+      '<div class="row" style="margin-bottom:6px">' +
+      '<input type="text" data-path="basic.optionTag" data-type="text" value="' + esc(b.optionTag) + '" placeholder="オプション">' +
+      '<input type="text" data-path="basic.optionTitle" data-type="text" value="' + esc(b.optionTitle) + '" placeholder="クラプロ"></div>' +
+      '<textarea data-path="basic.optionItems" data-type="lines" style="min-height:64px">' + esc((b.optionItems || []).join('\n')) + '</textarea></div>');
+
+    h.push('<div class="field">' + fChk('basic.refShow', '「正社員を雇用した場合」の参考枠を表示', true) +
+      '<p class="note">金額は「2. 自社雇用コストの比較」の入力から自動計算されます。</p></div>' +
+      fText('basic.refTitle', '参考枠の見出し', '') +
+      fText('basic.refNote', '参考枠の注記', ''));
+
+    var L = b.labels || {};
+    h.push('<details class="sec" style="margin-bottom:0"><summary>行の見出しを変更</summary><div class="sec-body">' +
+      fText('basic.stepLabel', 'STEP行', '支援STEP') +
+      fText('basic.labels.monthly', '月額の行', '月額（13ヶ月）') +
+      fText('basic.labels.short', '短期契約の行', '半年契約（7ヶ月）') +
+      fText('basic.labels.coverage', '支援範囲の行', '支援範囲') +
+      fText('basic.labels.approach', 'アプローチ件数の行', '') +
+      fText('basic.labels.field', 'フィールドワークの行', '') +
+      fText('basic.labels.sales', 'セールスチームの行', '') +
+      fText('basic.labels.bonus', 'インクルード特典の行', '') +
+      fText('basic.labels.common', '全プラン共通の行', '') +
+      '</div></details>');
+
+    h.push('</div></details>');
     return h.join('');
   }
 
@@ -846,25 +943,97 @@
   }
 
   function slideBasic() {
-    var b = state.basic, rows = b.rows || [];
+    var b = state.basic, rows = b.rows || [], L = b.labels || {};
     if (!rows.length) return '';
-    var cards = rows.map(function (r, i) {
-      var rec = i === N(b.recommend);
-      return '<div class="bp-card' + (rec ? ' rec' : '') + '">' +
-        (rec && or(b.badge, '') ? '<div class="bp-badge">' + esc(b.badge) + '</div>' : '') +
-        '<div class="bp-name">' + esc(r.name) + '</div>' +
-        '<div class="bp-mon">' + num(r.months) + 'ヶ月</div>' +
-        '<div class="bp-price">' + man(r.price) + '</div>' +
-        '<div class="bp-per">／月</div>' +
-        '<div class="bp-total">総額 ' + man(N(r.price) * N(r.months)) + '</div>' +
-        '</div>';
-    }).join('');
-    return '<section class="slide">' + head('STANDARD PRICE PLAN', or(b.title, '料金プラン')) +
-      '<div class="s-body" style="flex-direction:column;gap:0">' +
-      (or(b.unitNote, '') ? '<div class="bp-unit"><span>' + esc(b.unitNote) + '</span></div>' : '') +
-      (or(b.note, '') ? '<p class="bp-note">' + nl2br(b.note) + '</p>' : '') +
-      '<div class="bp-cards" style="grid-template-columns:repeat(' + rows.length + ',1fr)">' + cards + '</div>' +
-      '</div></section>';
+    var n = rows.length, steps = b.steps || [];
+    var tone = function (i) { return i === N(b.recommend) ? ' t-hl' : ' t' + Math.min(i, 3); };
+
+    /* 支援STEPの見出し行 */
+    var stepRow = steps.length ? '<div class="fr fr-step"><div class="fl">' + esc(or(b.stepLabel, '支援STEP')) + '</div>' +
+      '<div class="fc" style="grid-template-columns:repeat(' + steps.length + ',1fr)">' +
+      steps.map(function (t, i) {
+        return '<div class="fs"><b>STEP' + (i < 9 ? '0' : '') + (i + 1) + '</b><span>' + esc(t) + '</span></div>';
+      }).join('') + '</div></div>' : '';
+
+    /* プラン見出し */
+    var cells = function (inner) {
+      return '<div class="fc" style="grid-template-columns:repeat(' + n + ',1fr)">' + inner + '</div>';
+    };
+    var head2 = '<div class="fr fr-ph"><div class="fl"></div>' + cells(rows.map(function (r, i) {
+      return '<div class="fp' + tone(i) + '"><b>' + esc(r.name) + '</b>' +
+        (or(r.sub, '') ? '<span>' + esc(r.sub) + '</span>' : '') + '</div>';
+    }).join('')) + '</div>';
+
+    function row(label, build, cls) {
+      return '<div class="fr' + (cls ? ' ' + cls : '') + '"><div class="fl">' + esc(label) + '</div>' +
+        cells(rows.map(function (r, i) {
+          return '<div class="fv' + tone(i) + '">' + build(r, i) + '</div>';
+        }).join('')) + '</div>';
+    }
+    var dash = '<span class="fdash">—</span>';
+
+    var body = row(or(L.monthly, '月額'), function (r) {
+      return N(r.price) ? '<b class="fbig">' + man(r.price) + '</b><span class="fsub">×' + num(r.months) + 'ヶ月</span>' : dash;
+    }, 'fr-main');
+    if (rows.some(function (r) { return N(r.shortPrice); })) {
+      body += row(or(L.short, '短期契約'), function (r) {
+        return N(r.shortPrice) ? '月額' + man(r.shortPrice) + ' ×' + num(r.shortMonths) + 'ヶ月' : dash;
+      });
+    }
+    if (steps.length) {
+      body += row(or(L.coverage, '支援範囲'), function (r, i) {
+        return '<div class="fsteps">' + steps.map(function (x, si) {
+          return '<i class="' + (si < N(r.coverage) ? 'on' + tone(i) : 'off') + '">' +
+            (si < 9 ? '0' : '') + (si + 1) + '</i>';
+        }).join('') + '</div>';
+      });
+    }
+    [['approach', L.approach, 'fbold'], ['field', L.field, ''], ['sales', L.sales, ''], ['bonus', L.bonus, 'fsmall']]
+      .forEach(function (f) {
+        if (!rows.some(function (r) { return or(r[f[0]], '') !== ''; })) return;
+        body += row(or(f[1], ''), function (r) {
+          return or(r[f[0]], '') ? '<span class="' + f[2] + '">' + nl2br(r[f[0]]) + '</span>' : dash;
+        });
+      });
+    if (or(b.common, '')) {
+      body += '<div class="fr fr-common"><div class="fl">' + esc(or(L.common, '全プラン共通')) + '</div>' +
+        '<div class="fcommon">' + esc(b.common) + '</div></div>';
+    }
+
+    /* 下段の3ボックス */
+    var boxes = [];
+    if ((b.points || []).length) {
+      boxes.push('<div class="fb fb-pt"><div class="fbt">' + nl2br(or(b.pointTitle, 'チャネル別\n消費ポイント')) + '</div>' +
+        '<div class="fpts">' + b.points.map(function (t) {
+          var a = String(t).split('|');
+          return '<div class="fpt"><b>' + esc(a[0]) + '</b><span>' + esc(a[1] || '') + '</span></div>';
+        }).join('') + '</div></div>');
+    }
+    if ((b.optionItems || []).length) {
+      boxes.push('<div class="fb fb-opt"><div class="fopth">' +
+        (or(b.optionTag, '') ? '<span class="ftag">' + esc(b.optionTag) + '</span>' : '') +
+        '<b>' + esc(or(b.optionTitle, '')) + '</b></div>' +
+        '<ul>' + b.optionItems.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>');
+    }
+    if (b.refShow) {
+      var t = hireTotal();
+      boxes.push('<div class="fb fb-ref"><div class="fbt">' + esc(or(b.refTitle, '')) + '</div>' +
+        '<div class="frv">年間 約' + num(t) + '万円<span>（月' + num(Math.round(t / 12)) + '万円）</span></div>' +
+        '<div class="frb">給与報酬' + num(state.hire.salary) + '万＋採用経費' + num(state.hire.recruit) +
+        '万＋側面経費' + num(state.hire.side) + '万</div>' +
+        (or(b.refNote, '') ? '<div class="frn">' + esc(b.refNote) + '</div>' : '') + '</div>');
+    }
+
+    return '<section class="slide s-fee">' +
+      '<header class="fee-head"><h2>' + esc(or(b.title, '料金プラン')) + '</h2>' +
+      (or(b.lumpText, '') ? '<div class="fee-lump">' +
+        (or(b.lumpLabel, '') ? '<span class="ll">' + esc(b.lumpLabel) + '</span>' : '') +
+        '<span class="lt">' + esc(b.lumpText) + '</span></div>' : '') +
+      '</header>' +
+      '<div class="fee-table">' + stepRow + head2 + body + '</div>' +
+      (boxes.length ? '<div class="fee-bottom" style="grid-template-columns:repeat(' + boxes.length + ',1fr)">' +
+        boxes.join('') + '</div>' : '') +
+      '</section>';
   }
 
   function tableBullets(k) {
@@ -1433,7 +1602,10 @@
   function onAction(el) {
     var act = el.getAttribute('data-act'), i = parseInt(el.getAttribute('data-i'), 10);
     if (act === 'basic-add') {
-      state.basic.rows.push({ name: '新しいプラン', months: 13, price: 0 });
+      state.basic.rows.push({
+        name: '新しいプラン', sub: '', price: 0, months: 13, shortPrice: '', shortMonths: 7,
+        coverage: (state.basic.steps || []).length, approach: '', field: '', sales: '', bonus: ''
+      });
     } else if (act === 'basic-del') {
       if (state.basic.rows.length <= 1) { uiAlert('プランは1つ以上必要です。'); return; }
       state.basic.rows.splice(i, 1);

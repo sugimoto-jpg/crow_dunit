@@ -231,33 +231,96 @@ button.ghost,.file-btn{background:#fff;color:#33475e;border-color:#cfd8e3}
 .org.hl .of .r1{color:#0b6cb3}
 .org .of .r2{font-size:10.5px;color:#6b7a8d;margin-top:3px;line-height:1.5}
 
-/* P5 基本プラン表 */
-.bp-unit{flex:none;margin:0 0 14px}
-.bp-unit span{
-  display:inline-block;background:#f2ede6;border:1px solid #e3d9ca;color:#4a423a;
-  font-size:13px;font-weight:800;border-radius:999px;padding:6px 18px;letter-spacing:.02em;
+/* P5 料金プラン（営業総合支援ユニット） */
+.s-fee{padding:22px 26px;gap:9px}
+.fee-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex:none}
+.fee-head h2{margin:0;font-size:24px;font-weight:800;color:#1b2735;letter-spacing:.01em}
+.fee-lump{display:flex;align-items:stretch;border:1px solid #1b2735;border-radius:3px;overflow:hidden;flex:none}
+.fee-lump .ll{background:#1b2735;color:#fff;font-size:10.5px;font-weight:700;padding:5px 9px;display:flex;align-items:center;text-align:center;line-height:1.3;max-width:70px}
+.fee-lump .lt{background:#fff;color:#c0392b;font-size:11px;font-weight:700;padding:5px 11px;display:flex;align-items:center}
+
+.fee-table{display:flex;flex-direction:column;gap:3px;flex:none}
+.fr{display:flex;gap:3px;align-items:stretch}
+.fl{
+  width:124px;min-width:124px;background:#1f2d3d;color:#fff;font-size:10.5px;font-weight:700;
+  display:flex;align-items:center;padding:0 9px;border-radius:2px;line-height:1.3;
 }
-.bp-note{margin:0 0 26px;font-size:13.5px;color:#6b7a8d;line-height:1.8;white-space:pre-wrap;flex:none}
-.bp-cards{display:grid;gap:14px;align-items:center;flex:1;min-height:0}
-.bp-card{
-  background:#f2ede6;border-radius:12px;padding:34px 14px 30px;text-align:center;
-  display:flex;flex-direction:column;align-items:center;min-width:0;
+.fc{flex:1;display:grid;gap:3px;min-width:0}
+.fs{
+  background:#fff;border:1px solid #ccd5df;border-radius:2px;text-align:center;padding:4px 2px;
+  display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;
 }
-.bp-card.rec{background:#1b1815;padding:20px 14px 34px;box-shadow:0 6px 18px rgba(27,24,21,.22)}
-.bp-badge{
-  background:#cf6a1f;color:#fff;font-size:11px;font-weight:800;border-radius:7px;
-  padding:5px 0;margin-bottom:14px;letter-spacing:.04em;align-self:stretch;
+.fs b{font-size:10.5px;font-weight:800;color:#1f3864}
+.fs span{font-size:9.5px;color:#33475e;margin-top:1px}
+.fr-step .fl{background:#1f2d3d}
+
+/* プラン見出し */
+.fp{border-radius:3px 3px 0 0;text-align:center;padding:7px 4px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.fp b{font-size:13.5px;font-weight:800;color:#fff;line-height:1.25}
+.fp span{font-size:9.5px;color:rgba(255,255,255,.88);margin-top:2px;line-height:1.25}
+.fp.t-hl{background:#c0564e}
+.fp.t0{background:#1f3864}
+.fp.t1{background:#2e5597}
+.fp.t2{background:#4472c4}
+.fp.t3{background:#6a9bd8}
+
+/* 値セル */
+.fv{
+  background:#f7fafd;border:1px solid #e2e8f0;border-radius:2px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:4px 5px;font-size:11px;color:#1b2735;line-height:1.35;min-width:0;
 }
-.bp-name{font-size:14.5px;font-weight:800;color:#2b2b2b;line-height:1.35}
-.bp-card.rec .bp-name{color:#fff}
-.bp-mon{font-size:12px;color:#9a948c;margin-top:8px}
-.bp-card.rec .bp-mon{color:#a8a19a}
-.bp-price{font-size:31px;font-weight:800;color:#1b1815;margin-top:10px;line-height:1.15;white-space:nowrap}
-.bp-card.rec .bp-price{color:#e8993b}
-.bp-per{font-size:12px;color:#9a948c;margin-top:6px}
-.bp-card.rec .bp-per{color:#cfc8c0}
-.bp-total{font-size:12.5px;color:#6d675f;margin-top:20px}
-.bp-card.rec .bp-total{color:#fff;font-weight:700}
+.fv.t-hl{background:#fdf2f1;border-color:#f3d9d6}
+.fbig{font-size:17px;font-weight:800;color:#2e5597}
+.fv.t-hl .fbig{color:#c0392b}
+.fv.t0 .fbig{color:#1f3864}
+.fv.t3 .fbig{color:#4a7fc1}
+.fsub{font-size:11px;font-weight:700;color:#33475e;margin-left:3px}
+.fr-main .fv{flex-direction:row;align-items:baseline;justify-content:center}
+.fbold{font-size:14px;font-weight:800;color:#2e5597}
+.fv.t-hl .fbold{color:#c0392b}
+.fsmall{font-size:9.8px;line-height:1.45;color:#33475e}
+.fdash{color:#9aa7b5}
+
+/* 支援範囲バッジ */
+.fsteps{display:flex;gap:2px;justify-content:center;flex-wrap:nowrap}
+.fsteps i{
+  font-style:normal;font-size:8.5px;font-weight:800;color:#fff;background:#d4d9de;
+  border-radius:2px;padding:2px 3px;min-width:15px;text-align:center;
+}
+.fsteps i.on.t-hl{background:#c0564e}
+.fsteps i.on.t0{background:#1f3864}
+.fsteps i.on.t1{background:#2e5597}
+.fsteps i.on.t2{background:#4472c4}
+.fsteps i.on.t3{background:#6a9bd8}
+
+.fr-common .fl{background:#1f2d3d}
+.fcommon{
+  flex:1;background:#eaf1fb;border:1px solid #d3e0f3;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#1f3864;padding:5px;
+}
+
+/* 下段ボックス */
+.fee-bottom{display:grid;gap:9px;flex:1;min-height:0;align-items:stretch}
+.fb{border:1px solid #d8e0e8;border-radius:4px;padding:9px 11px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.fbt{font-size:11px;font-weight:800;color:#1f3864;line-height:1.3;flex:none}
+.fb-pt{display:flex;flex-direction:row;align-items:center;gap:10px}
+.fpts{display:flex;gap:5px;flex:1;min-width:0}
+.fpt{flex:1;background:#eef4fb;border-radius:3px;text-align:center;padding:5px 2px;min-width:0}
+.fpt b{display:block;font-size:10px;font-weight:800;color:#1f3864}
+.fpt span{display:block;font-size:9.5px;color:#33475e;margin-top:2px}
+.fb-opt{border-color:#d94f45;border-width:1.5px}
+.fopth{display:flex;align-items:center;gap:7px;flex:none}
+.ftag{background:#d94f45;color:#fff;font-size:9px;font-weight:800;border-radius:2px;padding:2px 7px}
+.fb-opt .fopth b{font-size:15px;font-weight:800;color:#d94f45}
+.fb-opt ul{margin:5px 0 0;padding:0;list-style:none}
+.fb-opt li{font-size:10.5px;color:#33475e;line-height:1.6;padding-left:11px;position:relative}
+.fb-opt li::before{content:"■";position:absolute;left:0;font-size:7px;top:4px;color:#1b2735}
+.fb-ref{background:#fdf8ec;border-color:#f0dfb8;border-left:3px solid #e0a62a}
+.frv{font-size:14px;font-weight:800;color:#c0392b;margin-top:3px}
+.frv span{font-size:11px}
+.frb{font-size:10px;color:#6b7a8d;margin-top:3px;line-height:1.5}
+.frn{font-size:9.5px;color:#93a1b2;margin-top:auto;padding-top:3px}
 
 /* P6 料金表 */
 .ptable{display:grid;gap:12px;flex:1;min-height:0}
