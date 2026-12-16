@@ -1390,6 +1390,21 @@ window.UNIT_MASTER = [
     return h.join('');
   }
 
+  /* 料金表（比較表）の機能欄 */
+  function tableItemsField(k, p) {
+    var custom = !!(p.tableItems && p.tableItems.length);
+    var auto = tableBulletText(k);
+    if (!custom) {
+      return '<div class="field"><label>料金表の機能欄<span class="hint">自動生成</span></label>' +
+        '<textarea readonly style="min-height:70px;background:#f7fafd;color:#6b7a8d">' + esc(auto) + '</textarea>' +
+        '<button type="button" class="ghost mini-btn" style="margin-top:6px" data-act="tbl-edit" data-plan="' + k + '">この内容を書き換える</button></div>';
+    }
+    return '<div class="field"><label>料金表の機能欄<span class="hint">1行1項目・◆で始めると青字</span></label>' +
+      '<textarea data-path="plans.' + k + '.tableItems" data-type="lines" style="min-height:86px">' +
+      esc((p.tableItems || []).join('\n')) + '</textarea>' +
+      '<button type="button" class="ghost mini-btn" style="margin-top:6px" data-act="tbl-reset" data-plan="' + k + '">自動生成に戻す</button></div>';
+  }
+
   function planForm(k, i) {
     var p = state.plans[k], n = i + 4;
     var h = ['<details class="sec"' + (p.enabled ? ' open' : '') + '><summary>' + n + '. ' + esc(p.label) +
@@ -1461,6 +1476,7 @@ window.UNIT_MASTER = [
       fText('plans.' + k + '.unitsCaption', '構成メモ', '自動: ' + (captionOf(p) || '—'), '自動生成') +
       fText('plans.' + k + '.structureNote', '組織図の補足', '自動: ' + (autoStructureNote(p) || '—'), '自動生成') +
       fArea('plans.' + k + '.summary', 'プラン説明文', autoSummary(k) || '', '自動生成') +
+      tableItemsField(k, p) +
       '<div style="margin-top:4px">' + fChk('plans.' + k + '.recommended', 'おすすめプランとして強調表示', false) + '</div>' +
       '</div>');
 
@@ -1691,7 +1707,8 @@ window.UNIT_MASTER = [
       '</section>';
   }
 
-  function tableBullets(k) {
+  /* 料金表の機能欄: 自動生成（下位プランの継承＋差分） */
+  function autoTableBullets(k) {
     var p = state.plans[k], base = basePlan(k), out = [];
     if (base) {
       var bp = state.plans[base];
@@ -1712,6 +1729,20 @@ window.UNIT_MASTER = [
       return visibleItems(p, p.units[0]).slice(0, 4).map(function (t) { return { t: t }; });
     }
     return p.units.slice(0, 4).map(function (u) { return { t: master(u.key).name }; });
+  }
+  /* 「◆」や「*」で始まる行は上位プラン表示（青字）になる */
+  function parseBullet(line) {
+    var t = String(line), st = false;
+    if (/^[◆◇*＊・]?\s*[◆◇*＊]/.test(t) || /^[◆◇*＊]/.test(t)) { st = true; t = t.replace(/^[◆◇*＊\s]+/, ''); }
+    return { t: t, st: st };
+  }
+  function tableBulletText(k) {
+    return autoTableBullets(k).map(function (b) { return (b.st ? '◆' : '') + b.t; }).join('\n');
+  }
+  function tableBullets(k) {
+    var p = state.plans[k];
+    if (p.tableItems && p.tableItems.length) return p.tableItems.map(parseBullet);
+    return autoTableBullets(k);
   }
 
   function slideTable() {
@@ -2276,6 +2307,11 @@ window.UNIT_MASTER = [
       (state.overlapRules || []).splice(i, 1);
     } else if (act.indexOf('tpl-') === 0) {
       return templateAction(act, i);
+    } else if (act === 'tbl-edit' || act === 'tbl-reset') {
+      var tk = el.getAttribute('data-plan'), tp = state.plans[tk];
+      if (!tp) return;
+      if (act === 'tbl-edit') tp.tableItems = tableBulletText(tk).split('\n').filter(function (x) { return x; });
+      else delete tp.tableItems;
     } else if (act === 'items-edit' || act === 'items-reset') {
       var pk = el.getAttribute('data-plan'), pu = state.plans[pk] && state.plans[pk].units[i];
       if (!pu) return;
