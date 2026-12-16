@@ -1320,13 +1320,21 @@
         '</div>';
     }).join('');
     refreshCalc();
+    syncTitle();
   }
   function renderAll() { renderForm(); renderPreview(); }
 
   /* ---------- 入出力 ---------- */
-  function fileName(ext) {
-    var c = or(state.meta.company, '料金表').replace(/[\\/:*?"<>|]/g, '');
-    return c + '_特別料金表.' + ext;
+  /* 保存・印刷時の件名: 【特別料金表】会社名 様 */
+  function docName() {
+    var c = or(state.meta.company, '').replace(/[\\/:*?"<>|]/g, '').trim();
+    return '【特別料金表】' + (c || '御社名') + ' 様';
+  }
+  function fileName(ext) { return docName() + '.' + ext; }
+  /* 印刷（PDFに保存）のときはブラウザがページタイトルを初期ファイル名に使う */
+  function syncTitle() {
+    var t = or(state.meta.company, '') ? docName() : '特別料金表ビルダー';
+    if (document.title !== t) document.title = t;
   }
   /* ---------- アプリ内ダイアログ ----------
    * 公開版（claude.ai の表示枠）ではブラウザ標準の alert / confirm / prompt が
@@ -1442,7 +1450,7 @@
     var css = document.getElementById('slide-css').textContent;
     var body = fittedSlides().map(function (s) { return '<div class="stage">' + s + '</div>'; }).join('\n');
     download('<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><title>' +
-      esc(clientName() + ' ' + or(state.meta.planTitle, '特別料金ご提案書')) + '</title><style>\n' +
+      esc(docName()) + '</title><style>\n' +
       'body{margin:0;background:#eef1f5;display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:24px}\n' +
       '.stage{box-shadow:0 4px 20px rgba(16,42,69,.16);width:960px;height:540px}\n' +
       '@media print{html,body{background:#fff;padding:0;gap:0;margin:0;display:block}\n' +
