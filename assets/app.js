@@ -314,9 +314,9 @@
   function livePlans() {
     return PLAN_KEYS.filter(function (k) { return state.plans[k].enabled; });
   }
-  /* 安い順（料金表・組織図の並び） */
-  function planOrderByPrice() {
-    return livePlans().slice().sort(function (a, b) { return total(state.plans[a]) - total(state.plans[b]); });
+  /* 料金表・組織図の並び: 左から S → A → B → C → D */
+  function planOrder() {
+    return livePlans();
   }
   /* 下位プラン（自プランのユニットを完全に含まれる側で最大のもの） */
   function basePlan(key) {
@@ -942,7 +942,7 @@
   }
 
   function slideOrg() {
-    var order = planOrderByPrice();
+    var order = planOrder();
     if (!order.length) return '';
     return '<section class="slide">' + head('ORGANIZATION STRUCTURE', '導入プラン別 組織図（サポート体制の構造）') +
       '<div class="s-body"><div class="orgs" style="grid-template-columns:repeat(' + order.length + ',1fr);width:100%">' +
@@ -1091,7 +1091,7 @@
   }
 
   function slideTable() {
-    var order = planOrderByPrice();
+    var order = planOrder();
     if (!order.length) return '';
     var t = hireTotal(), cols = order.length + 1;
     var self = '<div class="pcol self">' +
@@ -1127,10 +1127,7 @@
   }
 
   function slideDetail(k) {
-    var p = state.plans[k], items = unitItems(p), base = basePlan(k);
-    var baseItems = base ? unitItems(state.plans[base]) : [];
-    var deltaN = base ? items.filter(function (it) { return baseItems.indexOf(it) < 0; }).length : 0;
-    var starOn = base && deltaN > 0 && deltaN <= 6;
+    var p = state.plans[k], items = unitItems(p);
     var nI = items.length, cls, colN, cap;
     if (nI <= 12) { cls = 'feats'; colN = 2; cap = 12; }
     else if (nI <= 18) { cls = 'feats sm'; colN = 2; cap = 18; }
@@ -1159,10 +1156,7 @@
       bk + '</div></div>' +
       '<div class="card dr"><h3 class="card-ttl">' + esc(p.label) + ' 実施内容・提供機能（' + items.length + '項目）</h3>' +
       '<ul class="' + cls + '" style="grid-template-columns:repeat(' + colN + ',1fr)">' +
-      shown.map(function (it) {
-        var isNew = starOn && baseItems.indexOf(it) < 0;
-        return '<li' + (isNew ? ' class="st"' : '') + '>' + esc(it) + '</li>';
-      }).join('') + (rest ? '<li class="more">ほか ' + (rest + 1) + '項目</li>' : '') + '</ul>' +
+      shown.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + (rest ? '<li class="more">ほか ' + (rest + 1) + '項目</li>' : '') + '</ul>' +
       (summaryOf(k) ? '<div class="summary">' + nl2br(summaryOf(k)) + '</div>' : '') +
       '</div></div></section>';
   }
