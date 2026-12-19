@@ -1204,7 +1204,7 @@ window.UNIT_MASTER = [
     /* ページ構成 */
     h.push('<details class="sec"><summary>10. ページ構成</summary><div class="sec-body">' +
       [['cover', '表紙'], ['background', '特別提案の背景'], ['cost', '自社雇用コスト'], ['org', 'プラン別 組織図'],
-      ['table', '特別料金表'], ['basic', '料金プラン表'], ['details', 'プラン詳細'],
+      ['table', '特別料金表'], ['details', 'プラン詳細'], ['basic', '料金プラン表'],
       ['roadmap', '導入フロー'], ['closing', '最終ページ']]
         .map(function (p) { return '<div style="margin-bottom:6px">' + fChk('pages.' + p[0], p[1], true) + '</div>'; }).join('') +
       '</div></details>');
@@ -1314,7 +1314,7 @@ window.UNIT_MASTER = [
   function basicForm() {
     var b = state.basic, rows = b.rows || [];
     var h = ['<details class="sec"><summary>3. 料金プラン表<span class="tag">' + rows.length + 'プラン</span></summary><div class="sec-body">' +
-      '<p class="note">6ページ目の「営業総合支援ユニット・料金プラン」です。</p>' +
+      '<p class="note">プラン詳細のあとに入る「営業総合支援ユニット・料金プラン」です。</p>' +
       fText('basic.title', 'ページ見出し', '営業総合支援ユニット・料金プラン') +
       '<div class="row">' +
       '<div class="field"><label>一括払いのラベル</label><input type="text" data-path="basic.lumpLabel" data-type="text" value="' + esc(b.lumpLabel) + '"></div>' +
@@ -1849,8 +1849,8 @@ window.UNIT_MASTER = [
     if (pg.cost) out.push(slideCost());
     if (pg.org) out.push(slideOrg());
     if (pg.table) out.push(slideTable());
-    if (pg.basic) out.push(slideBasic());
     if (pg.details) PLAN_KEYS.forEach(function (k) { if (state.plans[k].enabled) out.push(slideDetail(k)); });
+    if (pg.basic) out.push(slideBasic());
     if (pg.roadmap) out.push(slideRoadmap());
     if (pg.closing) out.push(slideClosing());
     return out.filter(function (s) { return s; });
